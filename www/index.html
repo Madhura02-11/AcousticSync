@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="theme-color" content="#080a0e">
+  <title>AcousticSync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="acousticsync.css">
+</head>
+<body>
+  <div class="sos-banner" id="sosBanner" style="display:none">
+    <span class="sos-banner-icon">⚠</span>
+    <span class="sos-banner-text" id="sosBannerText">SOS Received</span>
+    <button class="sos-banner-close" id="sosBannerClose">×</button>
+  </div>
+  <nav class="nav" id="mainNav">
+    <div class="nav-brand">
+      <span class="nav-brand-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="3" fill="var(--orange)"/>
+          <path d="M14 14 m-6 0 a6 6 0 0 1 12 0" stroke="var(--orange)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M14 14 m-10 0 a10 10 0 0 1 20 0" stroke="var(--orange)" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.6"/>
+          <path d="M14 14 m-14 0 a14 14 0 0 1 28 0" stroke="var(--orange)" stroke-width="0.75" fill="none" stroke-linecap="round" opacity="0.3"/>
+        </svg>
+      </span>
+      <span class="nav-brand-text">ACOUSTICSYNC</span>
+    </div>
+
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#" class="nav-link active" data-section="home">HOME</a>
+      <a href="#" class="nav-link" data-section="network">NETWORK</a>
+      <a href="#" class="nav-link" data-section="chat">CHAT</a>
+      <a href="#" class="nav-link" data-section="activity">ACTIVITY</a>
+      <a href="#" class="nav-link" data-section="profile">PROFILE</a>
+      <a href="#" class="nav-link" data-section="settings">SETTINGS</a>
+    </div>
+
+    <div class="nav-status">
+      <div class="nav-dot" id="navDot"></div>
+      <span class="nav-peer-id" id="navPeerId">----</span>
+    </div>
+  </nav>
+
+  <section class="section section--hero" id="section-home">
+    <canvas id="heroCanvas" class="hero-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-eyebrow">OFFLINE · ACOUSTIC · PEER-TO-PEER</div>
+      <h1 class="hero-title">
+        <span class="hero-title-main">ACOUSTIC</span>
+        <span class="hero-title-accent">SYNC</span>
+      </h1>
+      <p class="hero-tagline">COMMUNICATE.<br>WITHOUT INTERNET.</p>
+      <p class="hero-sub">Air-gap acoustic data transfer. No Wi-Fi. No Bluetooth.<br>Just sound, physics, and mesh routing.</p>
+      <div class="hero-actions">
+        <button class="btn btn--primary btn--large" id="startBtn">Initialize Engine</button>
+        <button class="btn btn--outline btn--large" id="heroNetworkBtn" data-goto="network">View Network</button>
+      </div>
+      <div class="hero-status-strip">
+        <div class="status-chip"><span class="status-chip-label">ENGINE</span><span class="status-chip-value" id="chipEngineVal">OFFLINE</span></div>
+        <div class="status-chip"><span class="status-chip-label">PEERS</span><span class="status-chip-value" id="chipPeers">0</span></div>
+        <div class="status-chip"><span class="status-chip-label">MODE</span><span class="status-chip-value" id="chipMode">—</span></div>
+        <div class="status-chip"><span class="status-chip-label">SIGNAL</span><span class="status-chip-value" id="chipSignal">—</span></div>
+      </div>
+    </div>
+    <div class="calibrate-overlay" id="calibrateOverlay" style="display:none">
+      <div class="calibrate-inner">
+        <div class="calibrate-label" id="calibrateLabel">Sampling ambient noise...</div>
+        <div class="calibrate-track"><div class="calibrate-fill" id="calibrateFill"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dashboard hidden" id="section-home-dash">
+    <div class="section-header">
+      <div class="section-eyebrow">LIVE OVERVIEW</div>
+      <h2 class="section-title">HOME</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="dashboard-layout">
+      <div class="dash-main">
+        <div class="dash-engine-card">
+          <div class="dash-engine-ring">
+            <canvas id="dashWaveCanvas" width="200" height="200"></canvas>
+            <div class="dash-engine-center">
+              <div class="dash-engine-id" id="dashMyId">----</div>
+              <div class="dash-engine-status-text" id="dashStatusText">OFFLINE</div>
+              <button class="btn btn--danger" id="dashStopBtn" style="margin-top:12px;">Stop Engine</button>
+            </div>
+          </div>
+          <div class="dash-engine-meta">
+            <div class="meta-row"><span class="meta-label">CALIBRATION</span><span class="meta-value" id="metaCalib">—</span></div>
+            <div class="meta-row"><span class="meta-label">FLOOR</span><span class="meta-value" id="metaFloor">—</span></div>
+            <div class="meta-row"><span class="meta-label">LAST ACTION</span><span class="meta-value" id="metaLastAction">Awaiting start</span></div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">RECENT MESSAGES</span>
+            <button class="text-btn" data-goto="chat">VIEW ALL →</button>
+          </div>
+          <div class="recent-messages" id="recentMessages"><div class="empty-state">No messages yet</div></div>
+        </div>
+      </div>
+      <div class="dash-sidebar">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <span class="dash-card-title">NEARBY PEERS</span>
+            <button class="text-btn" data-goto="network">RADAR →</button>
+          </div>
+          <div class="peer-grid" id="dashPeerGrid"><div class="empty-state">No peers detected</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--network hidden" id="section-network">
+    <div class="section-header">
+      <div class="section-eyebrow">ACOUSTIC PROXIMITY</div>
+      <h2 class="section-title">NETWORK</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="network-layout">
+      <div class="radar-panel">
+        <div class="radar-container">
+          <canvas id="radarCanvas" width="360" height="360"></canvas>
+          <div class="radar-center-dot"></div>
+        </div>
+        <div class="radar-info">
+          <div class="radar-info-item"><span class="radar-info-label">DETECTED</span><span class="radar-info-value" id="radarPeerCount">0 PEERS</span></div>
+          <div class="radar-info-item"><span class="radar-info-label">SCAN RATE</span><span class="radar-info-value">3–5 SEC</span></div>
+          <div class="radar-info-item"><span class="radar-info-label">PROTOCOL</span><span class="radar-info-value">ACOUSTIC</span></div>
+        </div>
+      </div>
+      <div class="network-right">
+        <div class="network-card">
+          <div class="network-card-header">
+            <span class="network-card-title">NEARBY PEERS</span>
+            <span class="peer-count-badge" id="peerCountBadge">0</span>
+          </div>
+          <div class="peer-list" id="networkPeerList"><div class="empty-state">Searching for peers...</div></div>
+        </div>
+        <div class="network-card">
+          <div class="network-card-header">
+            <span class="network-card-title">SPECTROGRAM · 15–20 kHz</span>
+            <span class="live-badge" id="spectroLiveBadge">LIVE</span>
+          </div>
+          <canvas id="spectrogramCanvas" class="spectrogram-canvas"></canvas>
+          <div class="spectrogram-labels">
+            <span>15 kHz</span>
+            <span>17.5 kHz</span>
+            <span>20 kHz</span>
+          </div>
+        </div>
+        <div class="network-card">
+          <div class="network-card-header"><span class="network-card-title">SIGNAL / NOISE</span></div>
+          <div class="signal-stats-grid">
+            <div class="signal-stat">
+              <div class="signal-stat-bar-wrap"><div class="signal-stat-bar" id="signalBar" style="width:0%"></div></div>
+              <div class="signal-stat-labels"><span>SIGNAL</span><span id="signalVal">—</span></div>
+            </div>
+            <div class="signal-stat">
+              <div class="signal-stat-bar-wrap"><div class="signal-stat-bar signal-stat-bar--noise" id="noiseBar" style="width:0%"></div></div>
+              <div class="signal-stat-labels"><span>NOISE FLOOR</span><span id="noiseVal">—</span></div>
+            </div>
+          </div>
+          <div class="mode-toggle-row">
+            <span class="mode-toggle-label">TRANSMISSION MODE</span>
+            <button class="mode-toggle-btn" id="fallbackToggle">ULTRASONIC</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--chat hidden" id="section-chat">
+    <div class="section-header">
+      <div class="section-eyebrow">ACOUSTIC MESSAGING</div>
+      <h2 class="section-title">CHAT</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="chat-layout">
+      <div class="chat-peers">
+        <div class="chat-peers-header"><span>PEERS</span><span class="peer-count-badge" id="chatPeerCount">0</span></div>
+        <div class="chat-peer-list" id="chatPeerList">
+          <div class="chat-peer-item chat-peer-item--all active" data-peer="FFFF">
+            <div class="chat-peer-avatar chat-peer-avatar--all">ALL</div>
+            <div class="chat-peer-info">
+              <div class="chat-peer-name">ALL PEERS</div>
+              <div class="chat-peer-sub">Broadcast channel</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="chat-header-target">
+            <div class="chat-header-indicator"></div>
+            <div>
+              <div class="chat-header-name" id="chatHeaderName">ALL PEERS</div>
+              <div class="chat-header-sub" id="chatHeaderSub">Broadcast · Open air</div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-empty-state"><p>Start the engine to send and receive messages over sound</p></div>
+        </div>
+        <div class="tx-indicator" id="txIndicator" style="display:none">
+          <div class="tx-wave"></div>
+          <span class="tx-label" id="txLabel">TRANSMITTING</span>
+          <div class="tx-wave"></div>
+        </div>
+        <div class="quick-phrases" id="quickPhrases">
+          <button class="quick-phrase-btn" data-phrase="OK">OK</button>
+          <button class="quick-phrase-btn" data-phrase="Coming">Coming</button>
+          <button class="quick-phrase-btn" data-phrase="Yes">Yes</button>
+          <button class="quick-phrase-btn" data-phrase="No">No</button>
+          <button class="quick-phrase-btn" data-phrase="Standby">Standby</button>
+          <button class="quick-phrase-btn" data-phrase="Need help">Need help</button>
+        </div>
+        <div class="chat-input-row">
+          <div class="chat-input-wrap">
+            <input type="text" id="msgInput" class="chat-input" placeholder="Type an offline message..." disabled maxlength="90">
+            <span class="char-counter" id="charCounter">0/90</span>
+          </div>
+          <button class="btn btn--primary" id="sendBtn" disabled>Send</button>
+          <button class="btn btn--danger" id="sosBtn" disabled>SOS</button>
+        </div>
+        <div id="peerPicker" style="display:none"><label class="peer-check"><input type="checkbox" id="peerAll" checked> All</label></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--activity hidden" id="section-activity">
+    <div class="section-header">
+      <div class="section-eyebrow">SYSTEM TIMELINE</div>
+      <h2 class="section-title">ACTIVITY</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="activity-layout">
+      <div class="activity-controls">
+        <div class="activity-filter-group">
+          <button class="filter-btn active" data-filter="all">ALL</button>
+          <button class="filter-btn" data-filter="msg">MESSAGES</button>
+          <button class="filter-btn" data-filter="peer">PEERS</button>
+          <button class="filter-btn" data-filter="sys">SYSTEM</button>
+          <button class="filter-btn" data-filter="sos">SOS</button>
+        </div>
+      </div>
+      <div class="activity-timeline" id="activityTimeline">
+        <div class="empty-state">System events will appear here once the engine is started</div>
+      </div>
+      <div id="logs" style="display:none"></div>
+    </div>
+  </section>
+
+  <section class="section section--profile hidden" id="section-profile">
+    <div class="section-header">
+      <div class="section-eyebrow">NODE IDENTITY</div>
+      <h2 class="section-title">PROFILE</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="profile-layout">
+      <div class="profile-identity-card">
+        <div class="profile-avatar"><canvas id="profileAvatarCanvas" width="120" height="120"></canvas></div>
+        <div class="profile-info">
+          <div class="profile-id-label">PEER ID</div>
+          <div class="profile-id" id="profileId">----</div>
+          <div class="profile-name-label">YOUR DISPLAY NAME</div>
+          <input type="text" id="myNameInput" class="profile-name-input" placeholder="Type a name..." maxlength="20" autocomplete="off">
+        </div>
+      </div>
+      <div class="profile-stats-grid">
+        <div class="profile-stat"><div class="profile-stat-value" id="statMessagesSent">0</div><div class="profile-stat-label">MESSAGES SENT</div></div>
+        <div class="profile-stat"><div class="profile-stat-value" id="statMessagesRcvd">0</div><div class="profile-stat-label">RECEIVED</div></div>
+        <div class="profile-stat"><div class="profile-stat-value" id="statPeersTotal">0</div><div class="profile-stat-label">PEERS TOTAL</div></div>
+        <div class="profile-stat"><div class="profile-stat-value" id="statSOSSent">0</div><div class="profile-stat-label">SOS SENT</div></div>
+        <div class="profile-stat"><div class="profile-stat-value" id="statRelayed">0</div><div class="profile-stat-label">MESSAGES RELAYED</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--settings hidden" id="section-settings">
+    <div class="section-header">
+      <div class="section-eyebrow">CONFIGURATION</div>
+      <h2 class="section-title">SETTINGS</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="settings-layout">
+      <div class="settings-group">
+        <div class="settings-group-title">ENGINE</div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-label">Transmission Mode</div>
+            <div class="settings-row-sub">Switch between ultrasonic (15–20 kHz) and audible (1–8 kHz)</div>
+          </div>
+          <button class="settings-toggle-btn" id="settingsModeBtn">ULTRASONIC</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="heroAnimation.js"></script>
+  <script src="ui.js"></script>
+
+  <script src="ggwave.js"></script>
+  <script src="frameProtocol.js"></script>
+  <script src="csma.js"></script>
+  <script src="noiseCalibration.js"></script>
+  <script src="storage.js"></script>
+  <script src="txQueue.js"></script>
+
+  <script src="audioEngine.js"></script>
+
+  <script src="spectrogram.js"></script>
+  <script src="radar.js"></script>
+
+  <script src="app.js"></script>
+</body>
+</html>

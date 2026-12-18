@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AcousticSync</string>
+    <string name="title_activity_main">AcousticSync</string>
+    <string name="package_name">com.acousticsync.app</string>
+    <string name="custom_url_scheme">com.acousticsync.app</string>
+</resources>
